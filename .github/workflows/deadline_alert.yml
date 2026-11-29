@@ -39,6 +39,9 @@ on:
 jobs:
   run-alert:
     runs-on: ubuntu-latest
+    env:
+      # 一時停止スイッチ（2026-11-30 院長「一度通知をとめて」）。'true' のあいだは何も送らない。再開は 'false' に戻して push
+      ALERT_PAUSED: 'true'
 
     steps:
       - name: リポジトリをチェックアウト
@@ -52,7 +55,12 @@ jobs:
       - name: 必要パッケージをインストール
         run: pip install -r requirements.txt
 
+      - name: 一時停止中の表示
+        if: env.ALERT_PAUSED == 'true'
+        run: echo "一時停止中（ALERT_PAUSED=true）のため送信しません"
+
       - name: 期限アラートを実行
+        if: env.ALERT_PAUSED != 'true'
         env:
           GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
           LW_CLIENT_SECRET:        ${{ secrets.LW_CLIENT_SECRET }}
