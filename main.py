@@ -180,8 +180,8 @@ def check_deadlines(rows):
         if not task_name:
             continue
 
-        # 完了済みはスキップ
-        if status in ("完了", "ブロック済み"):
+        # 完了済み・ブロック済み・継続ルーティン（2026-12-22 院長指示）は通知しない
+        if status in ("完了", "ブロック済み", "継続ルーティン"):
             continue
 
         if deadline_str:
@@ -333,7 +333,7 @@ def parse_rows(rows):
 
 
 def is_open(t):
-    return t["status"] not in ("完了", "ブロック済み")
+    return t["status"] not in ("完了", "ブロック済み", "継続ルーティン")
 
 
 def deadline_label(t):
